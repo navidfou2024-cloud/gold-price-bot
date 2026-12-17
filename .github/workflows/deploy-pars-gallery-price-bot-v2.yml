@@ -2,6 +2,12 @@ name: Deploy PARS GALLERY Price Bot V2 (Isolated Test)
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - feature/nerkhara-live-telegram
+    paths:
+      - 'workers/pars-gallery-price-bot.js'
+      - '.github/workflows/deploy-pars-gallery-price-bot-v2.yml'
 
 permissions:
   contents: read
