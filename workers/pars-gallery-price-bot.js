@@ -190,7 +190,7 @@ export default {
     // Temporary, one-shot activation endpoint. Remove immediately after webhook registration.
     if (url.pathname === "/__activate_v2_once" && request.method === "POST") {
       const cache = caches.default;
-      const activationKey = new Request("https://pars-gallery-price-cache.internal/v2-activation-lock");
+      const activationKey = new Request("https://pars-gallery-price-cache.internal/v2-activation-lock-retry");
       const alreadyUsed = await cache.match(activationKey);
       if (alreadyUsed) {
         return new Response("Activation already used", { status: 410 });
@@ -211,6 +211,9 @@ export default {
           allowed_updates: ["message", "callback_query"],
           drop_pending_updates: false
         });
+        await cache.put(activationKey, new Response("used", {
+          headers: { "Cache-Control": "public, max-age=600" }
+        }));
         const info = await telegram("getWebhookInfo", env.BOT_TOKEN, {});
         return Response.json({
           ok: true,
