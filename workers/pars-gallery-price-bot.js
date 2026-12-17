@@ -187,48 +187,6 @@ export default {
       }
     }
 
-    // Temporary, one-shot activation endpoint. Remove immediately after webhook registration.
-    if (url.pathname === "/__activate_v2_once" && request.method === "POST") {
-      const cache = caches.default;
-      const activationKey = new Request("https://pars-gallery-price-cache.internal/v2-activation-lock-retry");
-      const alreadyUsed = await cache.match(activationKey);
-      if (alreadyUsed) {
-        return new Response("Activation already used", { status: 410 });
-      }
-      await cache.put(activationKey, new Response("used", {
-        headers: { "Cache-Control": "public, max-age=600" }
-      }));
-
-      if (!env.BOT_TOKEN || !env.WEBHOOK_SECRET) {
-        return Response.json({ ok: false, error: "Worker secrets are missing" }, { status: 500 });
-      }
-
-      try {
-        const webhookUrl = `${url.origin}/webhook`;
-        const registration = await telegram("setWebhook", env.BOT_TOKEN, {
-          url: webhookUrl,
-          secret_token: env.WEBHOOK_SECRET,
-          allowed_updates: ["message", "callback_query"],
-          drop_pending_updates: false
-        });
-        await cache.put(activationKey, new Response("used", {
-          headers: { "Cache-Control": "public, max-age=600" }
-        }));
-        const info = await telegram("getWebhookInfo", env.BOT_TOKEN, {});
-        return Response.json({
-          ok: true,
-          registration: registration.description || "Webhook registered",
-          webhook_url: info.result?.url || webhookUrl,
-          pending_update_count: info.result?.pending_update_count ?? null,
-          last_error_date: info.result?.last_error_date ?? null,
-          last_error_message: info.result?.last_error_message ?? null
-        });
-      } catch (error) {
-        console.error("[WEBHOOK SETUP]", error?.stack || String(error));
-        return Response.json({ ok: false, error: String(error) }, { status: 502 });
-      }
-    }
-
     if (url.pathname !== "/webhook" || request.method !== "POST") {
       return new Response("Not found", { status: 404 });
     }
