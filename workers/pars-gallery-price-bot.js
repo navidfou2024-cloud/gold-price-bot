@@ -203,11 +203,19 @@ export default {
       if (update.message?.chat?.type === "private") {
         const chatId = update.message.chat.id;
         const text = update.message.text || "";
-        if (/^\/(start|price)(?:@\w+)?(?:\s|$)/i.test(text)) {
+        const wantsPrices =
+          /^\/(start|price)(?:@\w+)?(?:\s|$)/i.test(text) ||
+          text.trim() === "📊 دریافت قیمت‌های لحظه‌ای";
+        if (wantsPrices) {
           if (/^\/start(?:@\w+)?(?:\s|$)/i.test(text)) {
             await telegram("sendMessage", env.BOT_TOKEN, {
               chat_id: chatId,
-              text: "سلام! 🌹\nبه ربات قیمت پارس گالری خوش آمدید.\nآخرین قیمت‌های بازار را با دکمه زیر دریافت کنید."
+              text: "سلام! 🌹\nبه ربات قیمت پارس گالری خوش آمدید.\nبرای دریافت آخرین قیمت‌ها از دکمه پایین صفحه استفاده کنید.",
+              reply_markup: {
+                keyboard: [[{ text: "📊 دریافت قیمت‌های لحظه‌ای" }]],
+                resize_keyboard: true,
+                is_persistent: true
+              }
             });
           }
           await sendPrices(chatId, env);
