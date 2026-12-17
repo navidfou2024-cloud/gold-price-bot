@@ -108,7 +108,7 @@ async function fetchSnapshot() {
 
 function buildPriceMessage(snapshot) {
   const p = snapshot.items;
-  const silver925 = p["silver-999"].price * 0.925;
+  const silver999 = p["silver-999"].price;
   const updated = dateInTehran(snapshot.generated_utc || p["gold-18k"].updated_utc);
 
   return `📊 قیمت‌های بازار PARS GALLERY
@@ -121,7 +121,7 @@ function buildPriceMessage(snapshot) {
 🌍 اونس جهانی طلا: ${formatUsd(p.xau.price)} دلار
 ⚪ اونس جهانی نقره: ${formatUsd(p.xag.price)} دلار
 
-🥈 نقره ۹۲۵ (هر گرم): ${formatToman(silver925)} تومان
+🥈 نقره ۹۹۹ (هر گرم): ${formatToman(silver999)} تومان
 
 💵 دلار: ${formatToman(p.usd.price)} تومان
 💎 تتر: ${formatToman(p.usdt.price)} تومان
