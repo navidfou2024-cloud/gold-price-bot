@@ -124,10 +124,7 @@ function buildPriceMessage(snapshot) {
 🥈 نقره ۹۹۹ (هر گرم): ${formatToman(silver999)} تومان
 
 💵 دلار: ${formatToman(p.usd.price)} تومان
-💎 تتر: ${formatToman(p.usdt.price)} تومان
-
-منبع: NerkhAra | https://nerkhara.com
-قیمت‌ها مربوط به آخرین داده منتشرشده منبع هستند.`;
+💎 تتر: ${formatToman(p.usdt.price)} تومان`;
 }
 
 async function telegram(method, token, body) {
